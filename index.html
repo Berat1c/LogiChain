@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogiChain - Akıllı Lojistik Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Login Screen Overlay -->
+    <div class="login-overlay" id="login-screen">
+        <div class="login-background-glow">
+            <div class="glow-sphere blue"></div>
+            <div class="glow-sphere purple"></div>
+        </div>
+        
+        <div class="login-card">
+            <!-- Header with language selector -->
+            <div class="login-card-header">
+                <div class="brand">
+                    <i data-lucide="layers" class="brand-icon"></i>
+                    <span class="brand-name">LogiChain</span>
+                </div>
+                <div class="lang-selector">
+                    <button class="lang-btn active" id="login-lang-tr">TR</button>
+                    <span class="lang-divider">|</span>
+                    <button class="lang-btn" id="login-lang-en">EN</button>
+                </div>
+            </div>
+            
+            <!-- LOGIN VIEW -->
+            <div id="login-view">
+                <h2 data-i18n="login.title">Sistem Girişi</h2>
+                <p class="login-subtitle" data-i18n="login.subtitle">Kontrol paneline erişmek için bilgilerinizi girin</p>
+                
+                <form id="login-form" class="modern-form">
+                    <div class="form-group">
+                        <label for="login-email" data-i18n="login.email">E-posta Adresi</label>
+                        <input type="email" id="login-email" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password" data-i18n="login.password">Şifre</label>
+                        <input type="password" id="login-password" required placeholder="••••••••">
+                    </div>
+                    
+                    <div class="login-actions-row">
+                        <button type="button" class="forgot-pwd-link" id="btn-forgot-password" data-i18n="login.forgotPwd">Şifremi Unuttum</button>
+                    </div>
+                    
+                    <button type="submit" class="primary-btn btn-lg" data-i18n="login.signInBtn">Giriş Yap</button>
+                </form>
+                
+                <div class="login-toggle-msg">
+                    <span data-i18n="login.noAccount">Hesabınız yok mu?</span>
+                    <button type="button" class="toggle-view-link" id="go-to-register" data-i18n="login.signUp">Kayıt Ol</button>
+                </div>
+
+                <div class="login-demo-credentials">
+                    <p><strong>Demo Access:</strong> admin@logichain.com / admin</p>
+                </div>
+            </div>
+
+            <!-- REGISTER VIEW -->
+            <div id="register-view" class="hidden">
+                <h2 data-i18n="login.regTitle">Kayıt Ol</h2>
+                <p class="login-subtitle" data-i18n="login.regSubtitle">Yeni lojistik operatörü hesabı oluşturun</p>
+                
+                <form id="register-form" class="modern-form">
+                    <div class="form-group">
+                        <label for="reg-name" data-i18n="login.fullName">Ad Soyad</label>
+                        <input type="text" id="reg-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email" data-i18n="login.email">E-posta Adresi</label>
+                        <input type="email" id="reg-email" required placeholder="name@company.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password" data-i18n="login.password">Şifre</label>
+                        <input type="password" id="reg-password" required placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-confirm-password" data-i18n="login.confirmPwd">Şifre Tekrar</label>
+                        <input type="password" id="reg-confirm-password" required placeholder="••••••••">
+                    </div>
+                    
+                    <button type="submit" class="primary-btn btn-lg" data-i18n="login.registerBtn">Kayıt Ol</button>
+                </form>
+                
+                <div class="login-toggle-msg">
+                    <span data-i18n="login.haveAccount">Zaten hesabınız var mı?</span>
+                    <button type="button" class="toggle-view-link" id="go-to-login" data-i18n="login.signIn">Giriş Yap</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Reset Modal -->
+    <div class="reset-pwd-modal" id="reset-modal">
+        <div class="modal-content">
+            <h3 data-i18n="login.resetTitle">Şifre Sıfırlama</h3>
+            <p data-i18n="login.resetDesc">Sıfırlama bağlantısı gönderilecek e-posta adresini girin:</p>
+            <input type="email" id="reset-email" placeholder="name@company.com">
+            <div class="modal-actions">
+                <button class="secondary-btn" id="btn-close-reset" data-i18n="login.cancel">İptal</button>
+                <button class="primary-btn" id="btn-send-reset" data-i18n="login.send">Gönder</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Details Modal -->
+    <div class="reset-pwd-modal" id="profile-details-modal">
+        <div class="modal-content profile-modal-wide">
+            <div class="profile-modal-header">
+                <div class="avatar-lg" id="profile-disp-avatar">LC</div>
+                <div class="profile-header-text">
+                    <h3 id="profile-disp-name">Operator #302</h3>
+                    <p id="profile-disp-role" data-i18n="user.role">Lojistik Müdürü</p>
+                </div>
+            </div>
+            
+            <div class="profile-modal-body">
+                <div class="profile-section-title" data-i18n="profile.contactInfo">İletişim Bilgileri</div>
+                <div class="profile-info-grid" style="display: flex; flex-direction: column; gap: 0.65rem; border-top: 1px solid var(--border-color); padding-top: 0.75rem; margin-top: 0.25rem;">
+                    <div class="info-row" style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                        <span class="info-label" data-i18n="login.email" style="color: var(--text-muted);">E-posta</span>
+                        <strong class="info-value" id="profile-disp-email" style="color: var(--text-primary);">admin@logichain.com</strong>
+                    </div>
+                    <div class="info-row" style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+                        <span class="info-label" data-i18n="profile.joinedDate" style="color: var(--text-muted);">Katılım Tarihi</span>
+                        <strong class="info-value" style="color: var(--text-primary);">12.04.2024</strong>
+                    </div>
+                </div>
+                
+                <div class="profile-section-title" data-i18n="profile.cvTitle">Özgeçmiş / CV</div>
+                <div class="profile-cv-box">
+                    <div class="cv-section">
+                        <h4 data-i18n="profile.education">Eğitim</h4>
+                        <p>İstanbul Teknik Üniversitesi, Endüstri Mühendisliği Lisansı (2014 - 2018)</p>
+                    </div>
+                    <div class="cv-section">
+                        <h4 data-i18n="profile.experience">İş Deneyimi</h4>
+                        <ul style="margin-left: 1rem; list-style-type: disc;">
+                            <li><strong>LogiChain Lojistik Müdürü (2022 - Günümüz):</strong> Akıllı yerleşim planlama ve tedarik tahminleme sistemlerinin operasyonel yönetimi.</li>
+                            <li><strong>Tedarik Zinciri Uzmanı - Ege Cargo (2018 - 2022):</strong> Depolar arası yük transfer planlama ve filo koordinasyonu.</li>
+                        </ul>
+                    </div>
+                    <div class="cv-section">
+                        <h4 data-i18n="profile.skills">Uzmanlık Alanları</h4>
+                        <p>Depo Stok Akış Optimizasyonu, Rota Planlama, Hacim-Ağırlık Yük Dengeleme, i18n Dil Entegrasyonları, Chart.js Analitik Raporlama.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-actions">
+                <button class="primary-btn" id="btn-close-profile" data-i18n="login.cancel">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i data-lucide="layers" class="brand-icon"></i>
+                <span class="brand-name">LogiChain</span>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span data-i18n="nav.dashboard">Genel Durum</span>
+                </button>
+                <button class="nav-item" data-tab="products">
+                    <i data-lucide="package"></i>
+                    <span data-i18n="nav.products">Ürün Yönetimi</span>
+                </button>
+                <button class="nav-item" data-tab="warehouses">
+                    <i data-lucide="database"></i>
+                    <span data-i18n="nav.warehouses">Depo & Tedarikçiler</span>
+                </button>
+                <button class="nav-item" data-tab="loading">
+                    <i data-lucide="truck"></i>
+                    <span data-i18n="nav.loading">Araç & Güvenli Yükleme</span>
+                </button>
+                <button class="nav-item" data-tab="tracking">
+                    <i data-lucide="map-pin"></i>
+                    <span data-i18n="nav.tracking">Canlı Sevkiyat Takip</span>
+                </button>
+                <button class="nav-item" data-tab="forecasting">
+                    <i data-lucide="trending-up"></i>
+                    <span data-i18n="nav.forecasting">Talep & Kâr Planlama</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span data-i18n="sidebar.systemOnline">Sistem Çevrimiçi</span>
+                </div>
+                <button class="sidebar-exit-btn" id="btn-logout-sidebar" title="Çıkış Yap" data-i18n-title="profile.logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-title-area">
+                    <h1 id="page-title" data-i18n="nav.dashboard">Genel Durum</h1>
+                    <p class="header-subtitle" id="header-subtitle" data-i18n="header.subtitle">Akıllı lojistik ve tedarik kontrol merkezi</p>
+                </div>
+                
+                <div class="header-actions">
+                    <!-- Language Switcher -->
+                    <div class="lang-selector">
+                        <button class="lang-btn active" id="btn-lang-tr">TR</button>
+                        <span class="lang-divider">|</span>
+                        <button class="lang-btn" id="btn-lang-en">EN</button>
+                    </div>
+                    
+                    <!-- Direct Exit/Logout Button -->
+                    <button class="direct-exit-btn" id="btn-logout-header" title="Çıkış Yap" data-i18n-title="profile.logout">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                    
+                    <!-- Notification Panel Trigger -->
+                    <div class="notification-bell" id="bell-btn">
+                        <i data-lucide="bell"></i>
+                        <span class="badge" id="alert-count">2</span>
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="dropdown-header">
+                                <span data-i18n="notif.title">Bildirimler & Uyarılar</span>
+                                <button class="clear-notif-btn" id="clear-notifs" data-i18n="notif.clearAll">Temizle</button>
+                            </div>
+                            <div class="dropdown-body" id="notification-list">
+                                <!-- Dynamic notifications go here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Profile Button (Directly opens Profile Modal) -->
+                    <div class="user-profile" id="profile-btn" style="cursor: pointer;" title="Profil Detayları & CV">
+                        <div class="avatar">LC</div>
+                        <div class="user-info">
+                            <span class="username">Operator #302</span>
+                            <span class="role" data-i18n="user.role">Lojistik Müdürü</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Container -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD TAB -->
+                <section class="tab-content active" id="tab-dashboard">
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-icon blue"><i data-lucide="navigation"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-title" data-i18n="kpi.activeShipments">Aktif Sevkiyatlar</span>
+                                <span class="kpi-value" id="kpi-active-shipments">4 / 6</span>
+                                <span class="kpi-trend positive"><i data-lucide="arrow-up-right"></i> +12%</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon green"><i data-lucide="warehouse"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-title" data-i18n="kpi.depotCapacity">Depo Doluluk Oranı</span>
+                                <span class="kpi-value" id="kpi-depot-cap">68.4%</span>
+                                <span class="kpi-trend neutral"><i data-lucide="minus"></i> Stabil</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon yellow"><i data-lucide="dollar-sign"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-title" data-i18n="kpi.estimatedProfit">Aylık Tahmini Kâr</span>
+                                <span class="kpi-value" id="kpi-est-profit">₺382,450</span>
+                                <span class="kpi-trend positive"><i data-lucide="arrow-up-right"></i> +8.2%</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-icon red"><i data-lucide="shield-alert"></i></div>
+                            <div class="kpi-details">
+                                <span class="kpi-title" data-i18n="kpi.safetyStatus">Kritik Riskler</span>
+                                <span class="kpi-value" id="kpi-risks">2 Aktif</span>
+                                <span class="kpi-trend negative"><i data-lucide="alert-triangle"></i> Dikkat</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts-layout">
+                        <!-- Left: Shipments Summary -->
+                        <div class="dashboard-panel chart-panel">
+                            <h3 data-i18n="dash.shipmentOverview">Sevkiyat Dağılımı ve Durumu</h3>
+                            <div class="chart-container">
+                                <canvas id="chartShipments"></canvas>
+                            </div>
+                        </div>
+                        <!-- Right: Live Activity Log -->
+                        <div class="dashboard-panel activity-panel">
+                            <h3 data-i18n="dash.liveLog">Canlı İşlem ve Uyarı Günlüğü</h3>
+                            <div class="activity-timeline" id="activity-log">
+                                <!-- Dynamic logs -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. PRODUCTS TAB -->
+                <section class="tab-content" id="tab-products">
+                    <div class="products-grid-layout">
+                        <!-- Left: Product List Table -->
+                        <div class="dashboard-panel products-list-panel">
+                            <div class="panel-header-action">
+                                <h3 data-i18n="prod.catalog">Ürün Kataloğu</h3>
+                                <div class="search-bar">
+                                    <i data-lucide="search"></i>
+                                    <input type="text" id="search-product" placeholder="Ürün veya Barkod Ara..." data-i18n-placeholder="prod.searchPlaceholder">
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table id="products-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="prod.barcode">Barkod</th>
+                                            <th data-i18n="prod.name">Ürün Adı</th>
+                                            <th data-i18n="prod.dims">Boyutlar (E x B x Y)</th>
+                                            <th data-i18n="prod.volume">Hacim (m³)</th>
+                                            <th data-i18n="prod.weight">Ağırlık (kg)</th>
+                                            <th data-i18n="prod.color">Renk</th>
+                                            <th data-i18n="prod.handling">Hassasiyet</th>
+                                            <th data-i18n="prod.supplier">Tedarikçi</th>
+                                            <th data-i18n="prod.actions">Aksiyon</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="products-tbody">
+                                        <!-- Dynamic product list -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right: Add Product Form -->
+                        <div class="dashboard-panel product-form-panel">
+                            <h3 data-i18n="prod.addNew">Yeni Ürün Tanımla</h3>
+                            <form id="add-product-form" class="modern-form">
+                                <div class="form-group">
+                                    <label for="prod-name" data-i18n="form.name">Ürün Adı</label>
+                                    <input type="text" id="prod-name" required placeholder="Örn: Akıllı Televizyon">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prod-barcode" data-i18n="form.barcode">Barkod No</label>
+                                        <input type="text" id="prod-barcode" required placeholder="869000000000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prod-color" data-i18n="form.color">Renk</label>
+                                        <input type="text" id="prod-color" placeholder="Siyah">
+                                    </div>
+                                </div>
+                                <div class="form-row-three">
+                                    <div class="form-group">
+                                        <label for="prod-width" data-i18n="form.width">En (cm)</label>
+                                        <input type="number" id="prod-width" step="0.1" min="1" placeholder="60">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prod-length" data-i18n="form.length">Boy (cm)</label>
+                                        <input type="number" id="prod-length" step="0.1" min="1" placeholder="120">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prod-height" data-i18n="form.height">Yükseklik (cm)</label>
+                                        <input type="number" id="prod-height" step="0.1" min="1" placeholder="80">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prod-weight" data-i18n="form.weight">Ağırlık (kg)</label>
+                                        <input type="number" id="prod-weight" step="0.1" min="0.1" placeholder="18">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prod-temp" data-i18n="form.temp">Sıcaklık Grubu</label>
+                                        <select id="prod-temp">
+                                            <option value="ambient" data-i18n="form.tempAmbient">Standart (Oda Sıcaklığı)</option>
+                                            <option value="cold" data-i18n="form.tempCold">Soğuk Zincir (2-8°C)</option>
+                                            <option value="frozen" data-i18n="form.tempFrozen">Donmuş (-18°C)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="prod-fragility" data-i18n="form.fragile">Kırılganlık / Dayanıklılık</label>
+                                        <select id="prod-fragility">
+                                            <option value="durable" data-i18n="form.durable">Dayanıklı Standard</option>
+                                            <option value="fragile" data-i18n="form.fragileOpt">Hassas / Kırılgan</option>
+                                            <option value="ultra-fragile" data-i18n="form.ultraFragile">Çok Hassas (Cam/Elektronik)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="prod-supplier" data-i18n="form.supplier">Tedarikçi Firma</label>
+                                        <select id="prod-supplier">
+                                            <!-- Dynamically filled with suppliers -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="primary-btn" data-i18n="form.saveBtn">Ürünü Kaydet</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. WAREHOUSES TAB -->
+                <section class="tab-content" id="tab-warehouses">
+                    <div class="warehouse-layout">
+                        <!-- Depo Kapasite Kartları -->
+                        <div class="warehouse-grid" id="warehouse-cards-container">
+                            <!-- Dynamic warehouse capacity indicators -->
+                        </div>
+
+                        <div class="warehouse-details-layout">
+                            <!-- Stock transaction (Input / Output) -->
+                            <div class="dashboard-panel transaction-panel">
+                                <h3 data-i18n="wh.stockMove">Stok Giriş / Çıkış Hareketi</h3>
+                                <form id="stock-move-form" class="modern-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="move-warehouse" data-i18n="form.warehouse">Depo Seçimi</label>
+                                            <select id="move-warehouse" required></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="move-type" data-i18n="form.moveType">Hareket Tipi</label>
+                                            <select id="move-type" required>
+                                                <option value="input" data-i18n="form.moveIn">Depo Girişi (Mal Kabul)</option>
+                                                <option value="output" data-i18n="form.moveOut">Depo Çıkışı (Sevkiyat)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="move-product" data-i18n="form.product">Ürün</label>
+                                            <select id="move-product" required></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="move-qty" data-i18n="form.qty">Miktar (Adet)</label>
+                                            <input type="number" id="move-qty" min="1" value="10" required>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="primary-btn" data-i18n="form.submitMove">Hareketi İşle</button>
+                                </form>
+                            </div>
+
+                            <!-- Supplier Relation Map -->
+                            <div class="dashboard-panel suppliers-panel">
+                                <h3 data-i18n="wh.supplierTitle">Tedarikçi & Depo İlişki Matrisi</h3>
+                                <div class="supplier-list-container" id="suppliers-list">
+                                    <!-- Dynamic list showing suppliers and products supplied -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. VEHICLES & LOADING ASSISTANT TAB -->
+                <section class="tab-content" id="tab-loading">
+                    <div class="loading-grid-layout">
+                        <!-- Left Side: Cargo list & Load buttons -->
+                        <div class="dashboard-panel loading-controls">
+                            <h3 data-i18n="load.cargoPrep">Kargo Hazırlık ve Yükleme Listesi</h3>
+                            <p class="section-desc" data-i18n="load.selectDesc">Aşağıdaki aktif envanterden sevkiyat için yüklemek istediğiniz adetleri belirleyin:</p>
+                            
+                            <div class="cargo-selection-table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="prod.name">Ürün Adı</th>
+                                            <th data-i18n="load.available">Mevcut Stok</th>
+                                            <th data-i18n="load.specs">Ağırlık/Hacim</th>
+                                            <th data-i18n="load.toLoad">Yüklenecek Adet</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cargo-selection-tbody">
+                                        <!-- Dynamically generated list of current warehouse stocks to load -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="loading-actions">
+                                <button id="btn-optimize-load" class="primary-btn btn-lg">
+                                    <i data-lucide="zap"></i> <span data-i18n="load.optimizeBtn">Güvenli Yüklemeyi Hesapla</span>
+                                </button>
+                                <button id="btn-clear-load" class="secondary-btn">
+                                    <span data-i18n="load.clearBtn">Seçimleri Sıfırla</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Optimization result, vehicle selection & interactive visualization -->
+                        <div class="dashboard-panel loading-results">
+                            <h3 data-i18n="load.optimizerResult">Akıllı Yükleme ve Araç Eşleştirme Raporu</h3>
+                            
+                            <!-- Vehicle recommendation alert -->
+                            <div class="vehicle-rec-card idled" id="vehicle-rec-result">
+                                <div class="rec-icon"><i data-lucide="info"></i></div>
+                                <div class="rec-info">
+                                    <h4 class="rec-title" data-i18n="load.awaitingInput">Yükleme Hesaplanması Bekleniyor</h4>
+                                    <p class="rec-desc" data-i18n="load.awaitingDesc">Sol panelden ürün miktarlarını girin ve optimizasyonu başlatın.</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Safe loading hierarchy visualizer -->
+                            <div class="visualizer-container">
+                                <div class="visualizer-header">
+                                    <span data-i18n="load.safeLoadingPlan">Güvenli Yerleşim Planı (Araç Kesiti)</span>
+                                    <div class="legend">
+                                        <span class="legend-item"><span class="legend-color heavy"></span><span data-i18n="load.legendHeavy">Ağır (Alt)</span></span>
+                                        <span class="legend-item"><span class="legend-color fragile"></span><span data-i18n="load.legendFragile">Hassas (Üst)</span></span>
+                                        <span class="legend-item"><span class="legend-color cold"></span><span data-i18n="load.legendCold">Soğuk</span></span>
+                                    </div>
+                                </div>
+                                <div class="loading-bay" id="visual-loading-bay">
+                                    <div class="bay-empty-state" data-i18n="load.bayEmpty">Araç yükü boş. Planlama yapın.</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Checklist warnings -->
+                            <div class="safety-checklist">
+                                <h4 data-i18n="load.safetyChecklist">Güvenlik ve Uyum Kontrol Listesi</h4>
+                                <ul class="checklist-items" id="loading-checklist">
+                                    <li class="checked"><i data-lucide="check-circle-2"></i> <span data-i18n="check.init">Sistem optimize yerleşime hazır.</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. TRACKING SIMULATOR TAB -->
+                <section class="tab-content" id="tab-tracking">
+                    <div class="tracking-grid-layout">
+                        <!-- Left: Simulated Map -->
+                        <div class="dashboard-panel map-panel">
+                            <h3 data-i18n="track.liveMap">Aktif Sevkiyat Haritası ve Güzergahlar</h3>
+                            <div class="map-viewport">
+                                <!-- Simulated SVG Map -->
+                                <svg id="simulated-map" viewBox="0 0 800 450" width="100%" height="100%">
+                                    <defs>
+                                        <linearGradient id="roadGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#f8fafc" />
+                                            <stop offset="100%" stop-color="#e2e8f0" />
+                                        </linearGradient>
+                                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                                            <feGaussianBlur stdDeviation="5" result="blur" />
+                                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                        </filter>
+                                    </defs>
+                                    <!-- Map Background -->
+                                    <rect width="800" height="450" fill="url(#roadGradient)" rx="12" />
+                                    
+                                    <!-- Roads / Paths -->
+                                    <path id="route-north" d="M 100 220 C 150 120, 250 80, 400 120 S 600 80, 700 150" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="10 5" />
+                                    <path id="route-south" d="M 100 220 C 200 320, 350 380, 500 350 S 650 300, 700 260" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="10 5" />
+                                    <path id="route-express" d="M 100 220 L 700 200" fill="none" stroke="#94a3b8" stroke-width="6" />
+                                    <path id="route-express-glow" d="M 100 220 L 700 200" fill="none" stroke="#fca5a5" stroke-width="2" opacity="0.4" filter="url(#glow)" />
+                                    
+                                    <!-- Depots Pins -->
+                                    <!-- Source (Istanbul Hub) -->
+                                    <circle cx="100" cy="220" r="10" fill="#dc2626" />
+                                    <circle cx="100" cy="220" r="18" fill="#dc2626" opacity="0.2" class="pulse" />
+                                    <text x="75" y="245" fill="#475569" font-size="12" font-weight="bold">Istanbul Hub</text>
+                                    
+                                    <!-- Destination 1 (Ankara Depot - North Route) -->
+                                    <circle cx="700" cy="150" r="8" fill="#16a34a" />
+                                    <text x="690" y="135" fill="#475569" font-size="12" font-weight="bold">Ankara North</text>
+                                    
+                                    <!-- Destination 2 (Izmir Depot - South Route) -->
+                                    <circle cx="700" cy="260" r="8" fill="#16a34a" />
+                                    <text x="690" y="285" fill="#475569" font-size="12" font-weight="bold">Izmir South</text>
+                                    
+                                    <!-- Dynamic Vehicle Icons will move along the paths -->
+                                    <g id="sim-vehicle-1" class="map-vehicle" transform="translate(100, 220)" style="cursor: pointer;">
+                                        <circle cx="0" cy="0" r="12" fill="#ca8a04" filter="url(#glow)" />
+                                        <text x="-4" y="4" fill="#ffffff" font-size="11" font-weight="bold">T1</text>
+                                        <title>Truck #01 (Ankara Express)</title>
+                                    </g>
+                                    <g id="sim-vehicle-2" class="map-vehicle" transform="translate(100, 220)" style="cursor: pointer;">
+                                        <circle cx="0" cy="0" r="12" fill="#0891b2" filter="url(#glow)" />
+                                        <text x="-4" y="4" fill="#ffffff" font-size="11" font-weight="bold">T2</text>
+                                        <title>Reefer #02 (Cold Chain)</title>
+                                    </g>
+                                </svg>
+                            </div>
+                            
+                            <div class="simulation-controls">
+                                <span class="sim-status-label"><span class="pulse-amber"></span> <span data-i18n="track.simMode">Simülasyon Modu Aktif</span></span>
+                                <button id="btn-toggle-sim" class="primary-btn"><i data-lucide="play"></i> <span data-i18n="track.pauseSim">Simülasyonu Duraklat</span></button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Live Vehicle Telemetry & Environment Controller -->
+                        <div class="dashboard-panel telemetry-panel">
+                            <h3 data-i18n="track.vehicleTelemetry">Seçili Araç Telemetrisi</h3>
+                            
+                            <!-- Vehicle Selector -->
+                            <div class="telemetry-selector">
+                                <label for="active-vehicle-select" data-i18n="track.selectVehicle">İzlenecek Araç:</label>
+                                <select id="active-vehicle-select">
+                                    <option value="T1">T1 - Standart Nakliye Kamyonu (Ankara Hattı)</option>
+                                    <option value="T2">T2 - Soğuk Zincir Tırı (İzmir Hattı)</option>
+                                </select>
+                            </div>
+
+                            <div class="telemetry-details">
+                                <div class="telemetry-row">
+                                    <div class="tel-box">
+                                        <span class="label" data-i18n="track.speed">Hız</span>
+                                        <span class="value" id="tel-speed">78 km/h</span>
+                                    </div>
+                                    <div class="tel-box">
+                                        <span class="label" data-i18n="track.temp">Kargo Isısı</span>
+                                        <span class="value" id="tel-temp">4.2 °C</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="telemetry-row">
+                                    <div class="tel-box">
+                                        <span class="label" data-i18n="track.eta">Tahmini Varış (ETA)</span>
+                                        <span class="value" id="tel-eta">12:45 (3.5 sa)</span>
+                                    </div>
+                                    <div class="tel-box">
+                                        <span class="label" data-i18n="track.cargoWeight">Kargo Yükü</span>
+                                        <span class="value" id="tel-load">4,820 kg / 85%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Telemetry Chart -->
+                            <div class="telemetry-chart-container">
+                                <h4 data-i18n="track.tempHistory">Sıcaklık ve Nem Zaman Grafiği</h4>
+                                <div class="tel-chart">
+                                    <canvas id="chartTelemetry"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Trigger Anomaly Buttons -->
+                            <div class="anomaly-triggers">
+                                <h4 data-i18n="track.simulateAnomaly">Çevresel Faktörleri Simüle Et</h4>
+                                <div class="trigger-buttons">
+                                    <button class="trigger-btn warning" id="trigger-hot-weather">
+                                        <i data-lucide="sun"></i> <span data-i18n="track.hotWeather">Aşırı Sıcak Hava</span>
+                                    </button>
+                                    <button class="trigger-btn warning" id="trigger-delay">
+                                        <i data-lucide="clock"></i> <span data-i18n="track.trafficDelay">Yol Çalışması / Gecikme</span>
+                                    </button>
+                                    <button class="trigger-btn danger" id="trigger-hvac-fail">
+                                        <i data-lucide="snowflake"></i> <span data-i18n="track.hvacFail">Klima Arızası</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. DEMAND FORECASTING & PROFIT PLANNING TAB -->
+                <section class="tab-content" id="tab-forecasting">
+                    <div class="forecasting-grid-layout">
+                        <!-- Left: Scenario Inputs & Profit Optimizer -->
+                        <div class="dashboard-panel forecasting-controls">
+                            <h3 data-i18n="fore.scenarioPlanner">Arz-Talep Senaryo Planlayıcı</h3>
+                            <p class="section-desc" data-i18n="fore.desc">Fiyat ve dış pazar etkenlerini ayarlayarak kârlı sipariş ve stok seviyelerini simüle edin:</p>
+                            
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label" data-i18n="fore.price">Birim Satış Fiyatı (₺)</span>
+                                    <span class="slider-val" id="val-price">450</span>
+                                </div>
+                                <input type="range" id="slider-price" min="100" max="1000" step="10" value="450">
+                            </div>
+                            
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label" data-i18n="fore.marketing">Pazarlama Bütçesi (Aylık)</span>
+                                    <span class="slider-val" id="val-marketing">₺15,000</span>
+                                </div>
+                                <input type="range" id="slider-marketing" min="0" max="100000" step="5000" value="15000">
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label" data-i18n="fore.seasonality">Mevsimsel Talep Çarpanı</span>
+                                    <span class="slider-val" id="val-seasonality">1.0x</span>
+                                </div>
+                                <select id="select-seasonality">
+                                    <option value="1.0" data-i18n="fore.seasonNormal">Normal Dönem (1.0x)</option>
+                                    <option value="1.4" data-i18n="fore.seasonHigh">Yüksek Sezon / Kampanya (1.4x)</option>
+                                    <option value="0.7" data-i18n="fore.seasonLow">Düşük Sezon (0.7x)</option>
+                                </select>
+                            </div>
+
+                            <div class="slider-group">
+                                <div class="slider-header">
+                                    <span class="slider-label" data-i18n="fore.supplyDisruption">Tedarikçi Gecikme Riski</span>
+                                    <span class="slider-val" id="val-supply-delay">0%</span>
+                                </div>
+                                <input type="range" id="slider-supply-delay" min="0" max="80" step="5" value="0">
+                            </div>
+
+                            <div class="forecasting-kpis">
+                                <div class="fore-kpi-card">
+                                    <span class="label" data-i18n="fore.expectedDemand">Beklenen Aylık Talep</span>
+                                    <span class="value font-blue" id="fore-expected-demand">1,250 Adet</span>
+                                </div>
+                                <div class="fore-kpi-card">
+                                    <span class="label" data-i18n="fore.optimalOrder">Önerilen Sipariş Miktarı</span>
+                                    <span class="value font-green" id="fore-optimal-order">1,380 Adet</span>
+                                </div>
+                                <div class="fore-kpi-card">
+                                    <span class="label" data-i18n="fore.simulatedProfit">Öngörülen Aylık Kâr</span>
+                                    <span class="value font-amber" id="fore-simulated-profit">₺122,500</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Supply-Demand Graph -->
+                        <div class="dashboard-panel forecasting-charts">
+                            <h3 data-i18n="fore.chartsTitle">Talep Tahminleme ve Güvenli Stok Analizi</h3>
+                            
+                            <div class="chart-container-large">
+                                <canvas id="chartForecast"></canvas>
+                            </div>
+                            
+                            <div class="forecasting-insight-box">
+                                <div class="insight-icon"><i data-lucide="lightbulb"></i></div>
+                                <div class="insight-text">
+                                    <h5 data-i18n="fore.insightTitle">Yapay Zekâ Sipariş ve Tedarik Tavsiyesi</h5>
+                                    <p id="fore-insight-text">Seçilen parametrelere göre kâr maksimizasyonu için tedarik zinciri önerileri...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+# LogiChain - Kullanıcı ve Uygulama Rehberi (Walkthrough)
+
+Bu rehber, LogiChain akıllı lojistik portalının tüm özelliklerini, modüllerini ve nasıl çalıştırılıp test edileceğini detaylandırmaktadır.
+
+---
+
+## 🚀 Uygulamayı Başlatma Bağlantısı
+Uygulama yerel HTTP sunucusu üzerinden yayınlanmaktadır. Arayüzü açmak ve tüm simülasyonları test etmek için aşağıdaki linke tıklayabilirsiniz:
+👉 **[http://localhost:8080](http://localhost:8080)**
+
+*Not: Kod dosyalarına göz atmak isterseniz:*
+- HTML Yapısı: [index.html](file:///C:/Users/Lenovo/.gemini/antigravity/scratch/logistics-hub/index.html)
+- CSS Arayüz Stilleri: [styles.css](file:///C:/Users/Lenovo/.gemini/antigravity/scratch/logistics-hub/styles.css)
+- JS Mantığı & Çekirdek Kodlar: [app.js](file:///C:/Users/Lenovo/.gemini/antigravity/scratch/logistics-hub/app.js)
+
+---
+
+## 🔑 1. Oturum Açma ve Profil Yönetimi (Giriş/Çıkış)
+* **Giriş Yapma**: Uygulama açıldığında sizi giriş paneli karşılar. Hazır tanımlanmış test kullanıcısı ile giriş yapabilirsiniz:
+  - **E-posta**: `admin@logichain.com`
+  - **Şifre**: `admin`
+* **Yeni Kayıt Olma**: "Kayıt Ol" sekmesinden yeni bir operatör tanımlayabilirsiniz. Kayıt işleminden sonra bilgiler hafızaya alınır ve hemen giriş yapılabilir.
+* **Çıkış (Exit) Yöntemleri**: Oturumu sonlandırmak ve uygulamadan çıkmak için doğrudan iki alternatif yol bulunmaktadır:
+  - **Sol Panel Hızlı Çıkış**: Sol navigasyon menüsünün (sidebar) en altında yer alan kırmızı çıkış butonuna basarak tek tıkla oturumu kapatıp giriş paneline dönebilirsiniz.
+  - **Sağ Üst Doğrudan Çıkış**: Ekranın sağ üst köşesindeki hızlı çıkış butonunu kullanabilirsiniz. Oturum kapatıldığında tüm giriş alanları sıfırlanır ve giriş arayüzüne yönlendirilirsiniz.
+* **Profil Detayları & CV Görüntüleme**: Sağ üst köşedeki **Profil Simgesine (Avatar Kartı)** tıklandığında, daha önce oluşturulmuş olan geniş, modern tasarımlı profil modalı doğrudan açılır. Bu modalda:
+  - Kullanıcının **Adı Soyadı** ve **Çalıştığı Pozisyon** en üstte büyük bir avatarla birlikte gösterilir.
+  - Alt kısımda **İletişim Bilgileri** (E-posta, Katılım Tarihi) yer alır.
+  - En önemlisi, lojistik deneyimlerini, eğitimini (ITU Endüstri Mühendisliği vb.) ve uzmanlık alanlarını listeleyen **Özgeçmiş / CV** alanı yer almaktadır. Bu pencere dil geçişlerine (TR/EN) tam uyumludur.
+
+---
+
+## 📊 2. Modüllerin Kullanım Rehberi
+
+### A. Genel Durum (Dashboard)
+- **KPI Kartları**: Aktif araç sayısını, depo doluluk durumunu, kâr oranlarını ve anlık güvenlik alarmlarını gösterir.
+- **Sevkiyat Grafiği**: Aktif sevkiyatların kategorilere göre dağılımını gösterir.
+- **İşlem Günlüğü**: Depo giriş/çıkış hareketlerini ve simülatör alarmlarını canlı yazar.
+
+### B. Ürün Yönetimi (Katalog)
+- **Yeni Ürün Kaydetme**: Ürün Adı, Barkod, Sıcaklık Grubu, Tedarikçi ve Kırılganlık alanları zorunludur. Boyut, ağırlık ve renk alanları boş bırakılırsa sistem otomatik olarak güvenli yerleşim planlaması için varsayılan akıllı standartları (örneğin 2 kg ağırlık, standart ebat) atar.
+- **Arama**: Ürün listesi üzerinden barkod veya isimle anlık arama yapılabilir.
+
+### C. Depo & Tedarikçiler
+- **Kapasite İzleme**: Depoların doluluk limitleri (hacim ve ağırlık bazında) canlı renk barlarıyla izlenir.
+- **Stok Giriş-Çıkış Hareketi**: Bu panelden herhangi bir depoya mal kabulü (depo girişi) veya depodan sevkiyat (depo çıkışı) işlemleri yapılarak stoklar güncellenebilir.
+- **Tedarikçi Matrisi**: Tedarikçi firmaların hangi depolara teslimat yapabildiği ve tedarik süreleri listelenir.
+
+### D. Araç & Güvenli Yükleme (Smart Loader)
+- **Optimizasyon**: Listeden taşınmasını istediğiniz ürün miktarlarını girip "Güvenli Yüklemeyi Hesapla" butonuna basın.
+- **Algoritma Kuralları**:
+  - Soğuk zincir ürünü varsa otomatik olarak **Soğutmalı Reefer Tır** önerilir. Standart araçta soğuk zincir taşınması engellenir.
+  - **Ağır yükler alt katmana**, hafifler üst katmana dizilir (Devrilme önleyici kural).
+  - **Kırılgan kargolar en üste yerleştirilir** ve üzerine başka yük konulmaz (Ezilme önleyici kural).
+- **Yükleme Kesiti**: Araç içindeki dikey yerleşim planını görselleştirerek onay/ihlal durumlarını kontrol listesinde gösterir.
+
+### E. Canlı Sevkiyat Takip (Simülatör)
+- **Canlı Harita**: Harita üzerinde İstanbul Hub'dan Ankara ve İzmir depolarına giden güzergahlardaki aktif tırların (T1 ve T2) konumları hareket eder.
+- **Anomali Simülasyonu**: Sağ alttaki "Aşırı Sıcak Hava", "Klima Arızası" veya "Trafik Gecikmesi" butonlarına basarak araçlara yapay etkenler gönderebilir, sıcaklık grafiklerinin sapmasını ve telemetri uyarılarını izleyebilirsiniz.
+
+### F. Talep & Kâr Planlama (Forecasting)
+- **Senaryo Planlayıcı**: Birim satış fiyatı, reklam bütçesi ve mevsimsel etkileri kaydırgıçlarla (sliders) değiştirerek kâr tahminlemesi simüle edilebilir.
+- **Talep Eğrisi Grafiği**: Fiyata bağlı talep değişimlerini grafiksel olarak gösterir.
+- **Yapay Zeka Öneri Kutusu**: Belirlenen parametrelere göre sistem sipariş verme zamanlaması ve tedarik planı önerileri üretir.
+
+---
+
+## 🌐 3. Çift Dil Desteği (TR/EN)
+Arayüzün sağ üst köşesindeki **TR | EN** butonları yardımıyla dil geçişi yapabilirsiniz. Dil değiştirildiğinde menüler, form alanları, simülasyon uyarıları, grafik başlıkları ve bildirimler anında seçilen dile çevrilir.
